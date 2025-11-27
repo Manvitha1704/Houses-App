@@ -7,28 +7,27 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ROUTES
+// Routes
 const houseRoutes = require('./src/routes/house.routes');
+const authRoutes = require('./src/routes/auth.routes');   // <-- add this
+
 app.use('/api/houses', houseRoutes);
-const authRoutes = require('./src/routes/auth.routes');
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authRoutes);                         // <-- and this
 
-// TEST ROUTE
-app.get('/', (req, res) => res.json({ status: "Backend is running" }));
+// Test route
+app.get('/', (req, res) => res.json({ ok: true }));
 
-// START SERVER
-async function start() {
+// Start server
+const start = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("MongoDB Connected ✔");
-
     const port = process.env.PORT || 4000;
     app.listen(port, () =>
-      console.log(`Server running on http://localhost:${port}`)
+      console.log(`API running on http://localhost:${port}`)
     );
   } catch (err) {
-    console.error("Server Error:", err);
+    console.error('Failed to start server', err);
   }
-}
+};
 
 start();

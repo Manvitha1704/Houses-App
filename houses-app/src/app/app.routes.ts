@@ -4,7 +4,18 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   { path: '', redirectTo: '/houses', pathMatch: 'full' },
 
-  // note: exact path to the file including folder + filename (no .ts extension)
+  // create / edit routes FIRST (more specific)
+  {
+    path: 'houses/new',
+    loadComponent: () =>
+      import('./features/houses/house-edit/house-edit').then(m => m.HouseEdit)
+  },
+  {
+    path: 'houses/:id/edit',
+    loadComponent: () =>
+      import('./features/houses/house-edit/house-edit').then(m => m.HouseEdit)
+  },
+
   {
     path: 'houses',
     loadComponent: () =>
@@ -21,6 +32,5 @@ export const routes: Routes = [
       import('./features/auth/login/login').then(m => m.Login)
   },
 
-  // fallback
   { path: '**', redirectTo: '/houses' }
 ];
