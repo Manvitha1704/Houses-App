@@ -10,19 +10,44 @@ export class AuthService {
   constructor(private http: HttpClient) {}
 
   login(username: string, password: string): Observable<any> {
-    return this.http.post<{ token: string }>(`${this.base}/login`, { username, password })
-      .pipe(map(res => {
-        if (res?.token) localStorage.setItem(this.tokenKey, res.token);
-        return res;
-      }));
+    return this.http
+      .post<{ token: string }>(`${this.base}/login`, { username, password })
+      .pipe(
+        map(res => {
+          if (res?.token) {
+            if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+              try {
+                localStorage.setItem(this.tokenKey, res.token);
+              } catch {
+                // ignore storage errors
+              }
+            }
+          }
+          return res;
+        })
+      );
   }
 
   logout() {
-    localStorage.removeItem(this.tokenKey);
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+      return;
+    }
+    try {
+      localStorage.removeItem(this.tokenKey);
+    } catch {
+      // ignore
+    }
   }
 
   getToken(): string | null {
-    return localStorage.getItem(this.tokenKey);
+    if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+      return null;
+    }
+    try {
+      return localStorage.getItem(this.tokenKey);
+    } catch {
+      return null;
+    }
   }
 
   isLoggedIn(): boolean {
